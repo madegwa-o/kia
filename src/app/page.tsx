@@ -1,103 +1,207 @@
-import Image from "next/image";
+import Link from "next/link"
+import { ArrowRight, MessageSquare, ScanLine, Shield, Users, CheckCircle2 } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
 
-export default function Home() {
+export default function HomePage() {
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+      <main className="flex flex-col w-full mx-auto">
+        {/* Hero Section */}
+        <section className="container px-4 py-24 md:py-32 mx-auto">
+          <div className="mx-auto max-w-4xl text-center">
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary">
+              <Shield className="h-4 w-4" />
+              HIPAA Compliant & Secure
+            </div>
+            <h1 className="mb-6 text-balance font-bold text-4xl leading-tight tracking-tight md:text-6xl">
+              Your AI Health Assistant for Accurate Diagnosis
+            </h1>
+            <p className="mb-8 text-balance text-muted-foreground text-lg md:text-xl leading-relaxed">
+              Get instant medical insights through conversational AI. Kia analyzes your symptoms, predicts potential
+              conditions, and guides you to the right healthcare professional.
+            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <Button asChild size="lg" className="w-full sm:w-auto">
+                <Link href="/consult">
+                  Start Consultation
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="lg" className="w-full sm:w-auto bg-transparent">
+                <Link href="/docs">Learn More</Link>
+              </Button>
+            </div>
+          </div>
+        </section>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
+        {/* Features Section */}
+        <section className="border-t border-border/40 bg-muted/30 py-24 w-full">
+          <div className="container px-4 mx-auto">
+            <div className="mx-auto max-w-2xl text-center mb-16">
+              <h2 className="mb-4 font-bold text-3xl md:text-4xl text-balance">
+                Healthcare Intelligence at Your Fingertips
+              </h2>
+              <p className="text-muted-foreground text-lg text-balance">
+                Advanced AI technology combined with medical expertise to provide you with reliable health insights.
+              </p>
+            </div>
+
+            <div className="grid gap-8 md:grid-cols-3">
+              <Card className="border-border/50">
+                <CardContent className="pt-6">
+                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10">
+                    <MessageSquare className="h-6 w-6 text-primary" />
+                  </div>
+                  <h3 className="mb-2 font-semibold text-xl">Conversational Diagnosis</h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Chat naturally with Kia about your symptoms. Our AI asks the right questions to understand your
+                    condition thoroughly.
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="border-border/50">
+                <CardContent className="pt-6">
+                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-accent/10">
+                    <ScanLine className="h-6 w-6 text-accent" />
+                  </div>
+                  <h3 className="mb-2 font-semibold text-xl">Image Analysis</h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Upload medical images for AI-powered analysis. Get preliminary insights on skin conditions, injuries,
+                    and more.
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="border-border/50">
+                <CardContent className="pt-6">
+                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10">
+                    <Users className="h-6 w-6 text-primary" />
+                  </div>
+                  <h3 className="mb-2 font-semibold text-xl">Provider Matching</h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Receive personalized recommendations for which medical specialists to see and how to find them in your
+                    area.
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </section>
+
+        {/* How It Works */}
+        <section className="py-24 w-full">
+          <div className="container px-4 mx-auto">
+            <div className="mx-auto max-w-2xl text-center mb-16">
+              <h2 className="mb-4 font-bold text-3xl md:text-4xl text-balance">Simple, Fast, Reliable</h2>
+              <p className="text-muted-foreground text-lg text-balance">Get medical guidance in three easy steps</p>
+            </div>
+
+            <div className="mx-auto max-w-4xl">
+              <div className="grid gap-8 md:grid-cols-3">
+                <div className="flex flex-col items-center text-center">
+                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold text-2xl">
+                    1
+                  </div>
+                  <h3 className="mb-2 font-semibold text-lg">Describe Symptoms</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    Tell Kia about your symptoms in your own words through our conversational interface
+                  </p>
+                </div>
+
+                <div className="flex flex-col items-center text-center">
+                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-accent text-accent-foreground font-bold text-2xl">
+                    2
+                  </div>
+                  <h3 className="mb-2 font-semibold text-lg">Get Analysis</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    Receive AI-powered insights about potential conditions and severity assessment
+                  </p>
+                </div>
+
+                <div className="flex flex-col items-center text-center">
+                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold text-2xl">
+                    3
+                  </div>
+                  <h3 className="mb-2 font-semibold text-lg">Take Action</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    Get recommendations for next steps and find the right healthcare provider
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Trust Section */}
+        <section className="border-t border-border/40 bg-muted/30 py-24 w-full">
+          <div className="container px-4 mx-auto">
+            <div className="mx-auto max-w-3xl">
+              <h2 className="mb-12 text-center font-bold text-3xl md:text-4xl text-balance">Built on Trust & Security</h2>
+              <div className="grid gap-6 md:grid-cols-2">
+                <div className="flex gap-4">
+                  <CheckCircle2 className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
+                  <div>
+                    <h3 className="mb-1 font-semibold">HIPAA Compliant</h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                      Your health data is encrypted and protected according to healthcare privacy standards
+                    </p>
+                  </div>
+                </div>
+                <div className="flex gap-4">
+                  <CheckCircle2 className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
+                  <div>
+                    <h3 className="mb-1 font-semibold">Medical Expertise</h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                      AI trained on extensive medical literature and validated by healthcare professionals
+                    </p>
+                  </div>
+                </div>
+                <div className="flex gap-4">
+                  <CheckCircle2 className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
+                  <div>
+                    <h3 className="mb-1 font-semibold">24/7 Availability</h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                      Access health guidance anytime, anywhere, without waiting for appointments
+                    </p>
+                  </div>
+                </div>
+                <div className="flex gap-4">
+                  <CheckCircle2 className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
+                  <div>
+                    <h3 className="mb-1 font-semibold">Not a Replacement</h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                      Kia provides guidance but always recommends professional medical consultation
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* CTA Section */}
+        <section className="py-24 w-full">
+          <div className="container px-4 mx-auto">
+            <div className="mx-auto max-w-3xl text-center">
+              <h2 className="mb-4 font-bold text-3xl md:text-4xl text-balance">Ready to Get Started?</h2>
+              <p className="mb-8 text-muted-foreground text-lg text-balance">
+                Begin your health consultation with Kia today and take control of your wellbeing.
+              </p>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <Button asChild size="lg" className="w-full sm:w-auto">
+                  <Link href="/consult">
+                    Start Free Consultation
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" size="lg" className="w-full sm:w-auto bg-transparent">
+                  <Link href="/pricing">View Pricing</Link>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
-  );
+  )
 }
