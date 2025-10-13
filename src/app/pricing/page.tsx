@@ -128,7 +128,7 @@ export default function PricingPage() {
                                 <div>
                                     <p className="font-medium mb-1">Is my data secure?</p>
                                     <p className="text-muted-foreground">
-                                        Yes, we're HIPAA compliant and use enterprise-grade encryption.
+                                        Yes, we&#39;re HIPAA compliant and use enterprise-grade encryption.
                                     </p>
                                 </div>
                             </div>

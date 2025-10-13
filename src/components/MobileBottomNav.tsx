@@ -1,6 +1,6 @@
 "use client";
 
-import {Home, Building2, User, ChefHat, ScanIcon, PhoneCallIcon} from "lucide-react";
+import {Home, ScanIcon, PhoneCallIcon} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
