@@ -5,6 +5,11 @@ import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Header } from "@/components/header"
 import { Suspense } from "react"
+import { AuthProvider } from "@/components/auth-provider";
+import { NotificationDisplay } from "@/components/notifications/notification-display";
+import AuthErrorHandlerWrapper from "@/components/auth-error-handler-wrapper";
+import MobileBottomNav from "@/components/MobileBottomNav";
+import InstallPrompt from "@/components/InstallPrompt";
 
 
 const geistSans = Geist({
@@ -31,13 +36,20 @@ export default function RootLayout({
     return (
         <html lang="en" suppressHydrationWarning>
         <body className={`font-sans ${geistSans.variable} ${geistMono.variable}`}>
-        <ThemeProvider defaultTheme="system" storageKey="kia-theme">
-            <Suspense fallback={null}>
-                <Header />
-                {children}
-                <Analytics />
-            </Suspense>
-        </ThemeProvider>
+        <AuthProvider>
+                <ThemeProvider defaultTheme="system" storageKey="kia-theme">
+                    <Suspense fallback={null}>
+                        <Header />
+                        {children}
+                        <Analytics />
+                    </Suspense>
+                </ThemeProvider>
+
+                <NotificationDisplay />
+                <AuthErrorHandlerWrapper />
+        </AuthProvider>
+        <InstallPrompt />
+        <MobileBottomNav />
         </body>
         </html>
     )

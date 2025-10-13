@@ -1,66 +1,127 @@
-// models/User.ts - Updated with proper TypeScript interface
-import {Schema, model, models, type Model, Document, Types} from "mongoose";
+// ============================================
+// models/User.ts
+// ============================================
+import { Schema, model, models, Types, Document } from "mongoose";
+import bcrypt from "bcryptjs";
+import { IInstitution } from "./Institution";
 
-export type UserRole = "landlord" | "tenant";
+export enum Role {
+	ADMIN = "ADMIN",
+	PRACTITIONER = "PRACTITIONER",
+	USER = "USER",
+}
+
+export enum AccountType {
+	PREMIUM = "PREMIUM",
+	FREEMIUM = "FREEMIUM",
+}
+
 export interface IUser extends Document {
 	_id: Types.ObjectId;
 	name: string;
 	email: string;
+	password?: string;
 	image?: string;
-	roles: UserRole[];
 	phone?: string;
-	joinedApartments?: Schema.Types.ObjectId[];
-	ownedApartments?: Schema.Types.ObjectId[];
+	address?: string;
+	callCredits?: number;
+	institution: (Types.ObjectId | IInstitution)[];
+	roles: Role[];
+	accountType: AccountType;
+	isActive: boolean;
+	lastLogin?: Date;
+	createdAt: Date;
+	updatedAt: Date;
 
-	// Replace currentDoor with rentedHouses array
-	rentedHouses?: {
-		apartment: Schema.Types.ObjectId;
-		houseId: Schema.Types.ObjectId;
-
-	}[];
-
-	// Add method signatures to interface
-	hasRole(role: UserRole): boolean;
-	addRole(role: UserRole): void;
-	removeRole(role: UserRole): void;
+	comparePassword(candidate: string): Promise<boolean>;
+	hasRole(role: Role): boolean;
+	addRole(role: Role): void;
+	removeRole(role: Role): void;
 }
 
 const UserSchema = new Schema<IUser>(
 	{
-		name: { type: String, required: true },
-		email: { type: String, required: true, unique: true },
-		image: { type: String },
+		name: {
+			type: String,
+			required: [true, "Name is required"],
+			trim: true,
+			minlength: 2,
+			maxlength: 50,
+		},
+		email: {
+			type: String,
+			required: [true, "Email is required"],
+			unique: true,
+			lowercase: true,
+			trim: true,
+			match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Invalid email address"],
+		},
+		password: {
+			type: String,
+			minlength: 6,
+			select: false,
+		},
+		callCredits: Number,
+		image: String,
+		phone: String,
+		address: String,
 		roles: {
 			type: [String],
-			enum: ["landlord", "tenant"],
-			default: ["tenant"] // Default to tenant role
+			enum: Object.values(Role),
+			default: [Role.USER],
+			index: true,
 		},
-		phone: { type: String },
-		joinedApartments: [{ type: Schema.Types.ObjectId, ref: "Apartment" }],
-		ownedApartments: [{ type: Schema.Types.ObjectId, ref: "Apartment" }],
-		rentedHouses: [
-			{
-				apartment: { type: Schema.Types.ObjectId, ref: "Apartment" },
-				houseId: { type: Schema.Types.ObjectId, ref: "House" },
-			}
-		],
+		institution: [{
+			type: Schema.Types.ObjectId,
+			ref: "Institution"
+		}],
+		accountType: {
+			type: String,
+			enum: Object.values(AccountType),
+			default: AccountType.FREEMIUM,
+		},
+		isActive: { type: Boolean, default: true },
+		lastLogin: { type: Date, default: null },
 	},
-	{ timestamps: true }
+	{
+		timestamps: true,
+		versionKey: false,
+		toJSON: {
+			virtuals: true,
+			transform: (_, ret) => {
+				delete ret.password;
+				return ret;
+			},
+		},
+	}
 );
 
-// Helper methods
-UserSchema.methods.hasRole = function(role: UserRole): boolean {
+// 🔒 Hash password before saving
+UserSchema.pre("save", async function (next) {
+	if (!this.isModified("password") || !this.password) return next();
+	const salt = await bcrypt.genSalt(10);
+	this.password = await bcrypt.hash(this.password, salt);
+	next();
+});
+
+// 🧠 Password comparison
+UserSchema.methods.comparePassword = async function (candidate: string) {
+	if (!this.password) return false;
+	return bcrypt.compare(candidate, this.password);
+};
+
+// 🧩 Role management methods
+UserSchema.methods.hasRole = function (role: Role): boolean {
 	return this.roles.includes(role);
 };
 
-UserSchema.methods.addRole = function(role: UserRole): void {
-	if (!this.hasRole(role)) {
-		this.roles.push(role);
-	}
+UserSchema.methods.addRole = function (role: Role) {
+	if (!this.roles.includes(role)) this.roles.push(role);
 };
 
-UserSchema.methods.removeRole = function(role: UserRole): void {
-	this.roles = this.roles.filter((r: UserRole) => r !== role);
+UserSchema.methods.removeRole = function (role: Role) {
+	this.roles = this.roles.filter((r:Role) => r !== role);
 };
 
-export const User: Model<IUser> = models.User || model<IUser>("User", UserSchema);
+// 🚀 Export
+export const User = models.User || model<IUser>("User", UserSchema);

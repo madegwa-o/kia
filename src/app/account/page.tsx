@@ -1,25 +1,87 @@
 "use client"
 
-import { useState } from "react"
-import { User, CreditCard, History, Settings, Bell, Shield } from "lucide-react"
+import type React from "react"
+
+import { useState, useEffect } from "react"
+import { useSession } from "next-auth/react"
+import { User, CreditCard, History, Settings, Bell, Shield, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { useRouter } from "next/navigation"
 
 export default function AccountPage() {
+    const { data: session, status } = useSession()
+    const router = useRouter()
     const [emailNotifications, setEmailNotifications] = useState(true)
     const [pushNotifications, setPushNotifications] = useState(false)
+    const [newPassword, setNewPassword] = useState("")
+    const [confirmPassword, setConfirmPassword] = useState("")
+    const [passwordError, setPasswordError] = useState<string | null>(null)
+    const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null)
+    const [isSettingPassword, setIsSettingPassword] = useState(false)
 
-    // Mock user data
-    const user = {
-        name: "John Doe",
-        email: "john.doe@example.com",
-        plan: "Plus",
-        consultationsThisMonth: 12,
-        imagesScannedThisMonth: 3,
+    useEffect(() => {
+        if (status === "unauthenticated") {
+            router.push("/signin?callbackUrl=/account")
+        }
+    }, [status, router])
+
+    const handleSetPassword = async (e: React.FormEvent) => {
+        e.preventDefault()
+        setPasswordError(null)
+        setPasswordSuccess(null)
+
+        if (newPassword.length < 6) {
+            setPasswordError("Password must be at least 6 characters")
+            return
+        }
+
+        if (newPassword !== confirmPassword) {
+            setPasswordError("Passwords do not match")
+            return
+        }
+
+        setIsSettingPassword(true)
+
+        try {
+            const response = await fetch("/api/user/set-password", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ password: newPassword }),
+            })
+
+            const data = await response.json()
+
+            if (!response.ok) {
+                setPasswordError(data.error || "Failed to set password")
+            } else {
+                setPasswordSuccess("Password set successfully! You can now sign in with email and password.")
+                setNewPassword("")
+                setConfirmPassword("")
+            }
+        } catch (error) {
+            console.error("Password setup error:", error)
+            setPasswordError("An error occurred. Please try again.")
+        } finally {
+            setIsSettingPassword(false)
+        }
+    }
+
+    if (status === "loading") {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+        )
+    }
+
+    if (!session) {
+        return null
     }
 
     const consultationHistory = [
@@ -70,11 +132,11 @@ export default function AccountPage() {
                         <CardContent className="space-y-4">
                             <div className="space-y-2">
                                 <Label htmlFor="name">Full Name</Label>
-                                <Input id="name" defaultValue={user.name} />
+                                <Input id="name" defaultValue={session.user?.name || ""} />
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="email">Email Address</Label>
-                                <Input id="email" type="email" defaultValue={user.email} />
+                                <Input id="email" type="email" defaultValue={session.user?.email || ""} disabled />
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="phone">Phone Number</Label>
@@ -88,24 +150,59 @@ export default function AccountPage() {
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
                                 <Shield className="h-5 w-5" />
-                                Security
+                                Set Up Password
                             </CardTitle>
-                            <CardDescription>Manage your password and security settings.</CardDescription>
+                            <CardDescription>
+                                Set up a password to enable email/password sign-in as an alternative to Google OAuth.
+                            </CardDescription>
                         </CardHeader>
-                        <CardContent className="space-y-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="current-password">Current Password</Label>
-                                <Input id="current-password" type="password" />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="new-password">New Password</Label>
-                                <Input id="new-password" type="password" />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="confirm-password">Confirm New Password</Label>
-                                <Input id="confirm-password" type="password" />
-                            </div>
-                            <Button>Update Password</Button>
+                        <CardContent>
+                            {passwordError && (
+                                <Alert variant="destructive" className="mb-4">
+                                    <AlertDescription>{passwordError}</AlertDescription>
+                                </Alert>
+                            )}
+                            {passwordSuccess && (
+                                <Alert className="mb-4 border-primary bg-primary/10">
+                                    <AlertDescription className="text-primary">{passwordSuccess}</AlertDescription>
+                                </Alert>
+                            )}
+                            <form onSubmit={handleSetPassword} className="space-y-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="new-password">New Password</Label>
+                                    <Input
+                                        id="new-password"
+                                        type="password"
+                                        placeholder="At least 6 characters"
+                                        value={newPassword}
+                                        onChange={(e) => setNewPassword(e.target.value)}
+                                        disabled={isSettingPassword}
+                                        required
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="confirm-password">Confirm Password</Label>
+                                    <Input
+                                        id="confirm-password"
+                                        type="password"
+                                        placeholder="Re-enter your password"
+                                        value={confirmPassword}
+                                        onChange={(e) => setConfirmPassword(e.target.value)}
+                                        disabled={isSettingPassword}
+                                        required
+                                    />
+                                </div>
+                                <Button type="submit" disabled={isSettingPassword}>
+                                    {isSettingPassword ? (
+                                        <>
+                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                            Setting Password...
+                                        </>
+                                    ) : (
+                                        "Set Password"
+                                    )}
+                                </Button>
+                            </form>
                         </CardContent>
                     </Card>
                 </TabsContent>
@@ -122,7 +219,7 @@ export default function AccountPage() {
                         <CardContent className="space-y-6">
                             <div className="flex items-center justify-between p-4 border rounded-lg">
                                 <div>
-                                    <h3 className="font-semibold text-lg">{user.plan} Plan</h3>
+                                    <h3 className="font-semibold text-lg">{session.user?.plan || "Plus"} Plan</h3>
                                     <p className="text-muted-foreground text-sm">$19/month</p>
                                 </div>
                                 <Button variant="outline" className="bg-transparent">
@@ -135,12 +232,12 @@ export default function AccountPage() {
                                 <div className="grid gap-4 md:grid-cols-2">
                                     <div className="p-4 border rounded-lg">
                                         <p className="text-muted-foreground text-sm mb-1">Consultations</p>
-                                        <p className="font-semibold text-2xl">{user.consultationsThisMonth}</p>
+                                        <p className="font-semibold text-2xl">{session.user?.consultationsThisMonth || 12}</p>
                                         <p className="text-muted-foreground text-xs">Unlimited</p>
                                     </div>
                                     <div className="p-4 border rounded-lg">
                                         <p className="text-muted-foreground text-sm mb-1">Image Scans</p>
-                                        <p className="font-semibold text-2xl">{user.imagesScannedThisMonth} / 10</p>
+                                        <p className="font-semibold text-2xl">{session.user?.imagesScannedThisMonth || 3} / 10</p>
                                         <p className="text-muted-foreground text-xs">Resets monthly</p>
                                     </div>
                                 </div>

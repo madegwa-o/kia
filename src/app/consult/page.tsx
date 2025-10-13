@@ -66,7 +66,7 @@ export default function ConsultPage() {
             setVolumeLevel(volume)
         })
 
-        vapiInstance.on("message", (message ) => {
+        vapiInstance.on("message", (message) => {
             console.log("[v0] Received message:", message)
 
             if (message.type === "transcript") {
@@ -84,7 +84,7 @@ export default function ConsultPage() {
             }
         })
 
-        vapiInstance.on("error", (error ) => {
+        vapiInstance.on("error", (error) => {
             console.error("[v0] Vapi error:", error)
             addMessage("system", `Error: ${error.message || error}`)
             setIsInitializing(false)
@@ -188,24 +188,75 @@ Be professional but warm. Use simple language and avoid medical jargon unless ne
 
     return (
         <main className="container px-4 py-8 max-w-4xl mx-auto">
-            <div className="mb-8">
-                <h1 className="font-bold text-3xl mb-2">Voice Consultation with Kia</h1>
-                <p className="text-muted-foreground">
-                    Start a voice conversation to discuss your symptoms and get personalized guidance.
-                </p>
-            </div>
 
-            <Alert className="mb-6 border-destructive/50 bg-destructive/5">
-                <AlertCircle className="h-4 w-4 text-destructive" />
-                <AlertDescription className="text-sm">
-                    <strong>Medical Disclaimer:</strong> Kia provides guidance only and is not a substitute for professional
-                    medical advice, diagnosis, or treatment. If you&#39;re experiencing a medical emergency, call emergency services
-                    immediately (911 in the US).
-                </AlertDescription>
-            </Alert>
+            {/* Conversation Transcript */}
+            <Card className="mb-6">
+                <CardHeader className="border-b">
+                    <CardTitle className="text-lg">Conversation Transcript</CardTitle>
+                </CardHeader>
+                <CardContent className="p-0">
+                    <div className="h-[500px] overflow-y-auto p-6 space-y-4">
+                        {messages.length === 0 && (
+                            <div className="flex flex-col items-center justify-center h-full text-center">
+
+                                <div >
+
+
+                                    <Button
+                                        onClick={startCall}
+                                        disabled={connected || isInitializing}
+                                        className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10"
+                                        variant="default"
+                                    >
+                                        {isInitializing ? (
+                                            <>
+                                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                Connecting...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Phone className="h-8 w-8 text-primary" />
+                                            </>
+                                        )}
+                                    </Button>
+                                </div>
+                                <h3 className="font-semibold text-lg mb-2">Ready for Voice Consultation</h3>
+                                <p className="text-muted-foreground text-sm max-w-md">
+                                    Click &#34;Start Consultation&#34; to begin a voice conversation with Kia. Make sure your microphone is
+                                    enabled and you&#39;re in a quiet environment.
+                                </p>
+                            </div>
+                        )}
+
+                        {messages.map((message, index) => (
+                            <div key={index} className={`flex ${message.type === "user" ? "justify-end" : "justify-start"}`}>
+                                <div
+                                    className={`max-w-[80%] rounded-lg px-4 py-3 ${
+                                        message.type === "user"
+                                            ? "bg-primary text-primary-foreground"
+                                            : message.type === "assistant"
+                                                ? "bg-muted text-foreground"
+                                                : "bg-secondary text-secondary-foreground"
+                                    }`}
+                                >
+                                    <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="font-semibold text-xs">
+                      {message.type === "user" ? "You" : message.type === "assistant" ? "Kia" : "System"}
+                    </span>
+                                        <span className="text-xs opacity-70">{message.time}</span>
+                                    </div>
+                                    <div className="whitespace-pre-wrap leading-relaxed text-sm">{message.content}</div>
+                                </div>
+                            </div>
+                        ))}
+
+                        <div ref={messagesEndRef} />
+                    </div>
+                </CardContent>
+            </Card>
 
             {/* Status Card */}
-            <Card className="mb-6">
+            <Card >
                 <CardHeader className="border-b">
                     <CardTitle className="text-lg flex items-center justify-between">
                         <span>Consultation Status</span>
@@ -245,7 +296,7 @@ Be professional but warm. Use simple language and avoid medical jargon unless ne
                             <Button
                                 onClick={startCall}
                                 disabled={connected || isInitializing}
-                                className="flex-1"
+                                className="flex-1 mb-4 h-16 w-16 items-center justify-center rounded-full "
                                 size="lg"
                                 variant="default"
                             >
@@ -262,12 +313,16 @@ Be professional but warm. Use simple language and avoid medical jargon unless ne
                                 )}
                             </Button>
 
-                            <Button onClick={stopCall} disabled={!connected} size="lg" variant="destructive">
+                            <Button onClick={stopCall} disabled={!connected} size="lg"
+                                    className="mb-4 flex h-16 w-16 items-center justify-center rounded-full "
+                                    variant="destructive">
                                 <PhoneOff className="mr-2 h-4 w-4" />
-                                End Call
                             </Button>
 
-                            <Button onClick={toggleMute} disabled={!connected} size="lg" variant="outline">
+                            <Button onClick={toggleMute}
+                                    disabled={!connected}
+                                    className="mb-4 flex h-16 w-16 items-center justify-center rounded-full "
+                                    size="lg" variant="outline">
                                 {isMuted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                             </Button>
                         </div>
@@ -275,73 +330,6 @@ Be professional but warm. Use simple language and avoid medical jargon unless ne
                 </CardContent>
             </Card>
 
-            {/* Conversation Transcript */}
-            <Card>
-                <CardHeader className="border-b">
-                    <CardTitle className="text-lg">Conversation Transcript</CardTitle>
-                </CardHeader>
-                <CardContent className="p-0">
-                    <div className="h-[500px] overflow-y-auto p-6 space-y-4">
-                        {messages.length === 0 && (
-                            <div className="flex flex-col items-center justify-center h-full text-center">
-                                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-                                    <Phone className="h-8 w-8 text-primary" />
-                                </div>
-                                <h3 className="font-semibold text-lg mb-2">Ready for Voice Consultation</h3>
-                                <p className="text-muted-foreground text-sm max-w-md">
-                                    Click &#34;Start Consultation&#34; to begin a voice conversation with Kia. Make sure your microphone is
-                                    enabled and you&#39;re in a quiet environment.
-                                </p>
-                            </div>
-                        )}
-
-                        {messages.map((message, index) => (
-                            <div key={index} className={`flex ${message.type === "user" ? "justify-end" : "justify-start"}`}>
-                                <div
-                                    className={`max-w-[80%] rounded-lg px-4 py-3 ${
-                                        message.type === "user"
-                                            ? "bg-primary text-primary-foreground"
-                                            : message.type === "assistant"
-                                                ? "bg-muted text-foreground"
-                                                : "bg-secondary text-secondary-foreground"
-                                    }`}
-                                >
-                                    <div className="flex items-center justify-between gap-2 mb-1">
-                    <span className="font-semibold text-xs">
-                      {message.type === "user" ? "You" : message.type === "assistant" ? "Kia" : "System"}
-                    </span>
-                                        <span className="text-xs opacity-70">{message.time}</span>
-                                    </div>
-                                    <div className="whitespace-pre-wrap leading-relaxed text-sm">{message.content}</div>
-                                </div>
-                            </div>
-                        ))}
-
-                        <div ref={messagesEndRef} />
-                    </div>
-                </CardContent>
-            </Card>
-
-            <div className="mt-6 space-y-3">
-                <Alert>
-                    <AlertCircle className="h-4 w-4" />
-                    <AlertDescription className="text-xs">
-                        <strong>Privacy Notice:</strong> Your voice consultation is processed in real-time and transcripts are
-                        stored securely. Kia uses AI to provide health guidance based on your symptoms.
-                    </AlertDescription>
-                </Alert>
-
-                <div className="bg-muted rounded-lg p-4 text-sm space-y-2">
-                    <h4 className="font-semibold">Tips for a better consultation:</h4>
-                    <ul className="list-disc list-inside space-y-1 text-muted-foreground text-xs">
-                        <li>Speak clearly and describe your symptoms in detail</li>
-                        <li>Mention when symptoms started and how they&#39;ve progressed</li>
-                        <li>Include any relevant medical history or current medications</li>
-                        <li>Ask questions if you need clarification on recommendations</li>
-                        <li>Say &#34;goodbye&#34; or click &#34;End Call&#34; when you&#39;re finished</li>
-                    </ul>
-                </div>
-            </div>
         </main>
     )
 }
