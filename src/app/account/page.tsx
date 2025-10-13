@@ -219,7 +219,7 @@ export default function AccountPage() {
                         <CardContent className="space-y-6">
                             <div className="flex items-center justify-between p-4 border rounded-lg">
                                 <div>
-                                    <h3 className="font-semibold text-lg">{session.user?.plan || "Plus"} Plan</h3>
+                                    <h3 className="font-semibold text-lg">{ "Plus"} Plan</h3>
                                     <p className="text-muted-foreground text-sm">$19/month</p>
                                 </div>
                                 <Button variant="outline" className="bg-transparent">
@@ -232,12 +232,12 @@ export default function AccountPage() {
                                 <div className="grid gap-4 md:grid-cols-2">
                                     <div className="p-4 border rounded-lg">
                                         <p className="text-muted-foreground text-sm mb-1">Consultations</p>
-                                        <p className="font-semibold text-2xl">{session.user?.consultationsThisMonth || 12}</p>
+                                        <p className="font-semibold text-2xl">{12}</p>
                                         <p className="text-muted-foreground text-xs">Unlimited</p>
                                     </div>
                                     <div className="p-4 border rounded-lg">
                                         <p className="text-muted-foreground text-sm mb-1">Image Scans</p>
-                                        <p className="font-semibold text-2xl">{session.user?.imagesScannedThisMonth || 3} / 10</p>
+                                        <p className="font-semibold text-2xl">{ 3} / 10</p>
                                         <p className="text-muted-foreground text-xs">Resets monthly</p>
                                     </div>
                                 </div>
