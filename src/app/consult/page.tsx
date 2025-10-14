@@ -2,11 +2,20 @@
 
 import { useEffect, useState, useRef } from "react"
 import Vapi from "@vapi-ai/web"
-import { Phone, PhoneOff, Mic, MicOff, AlertCircle, Volume2, Loader2 } from "lucide-react"
+import { Phone, PhoneOff, Mic, MicOff, AlertCircle, Volume2, Loader2, Save, Edit2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
+import { Label } from "@/components/ui/label"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useSession } from "next-auth/react"
+import { useRouter } from "next/navigation"
+
+
 
 const VAPI_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPI_PUBLIC_KEY
 
@@ -16,7 +25,17 @@ interface Message {
     content: string
 }
 
+interface CallData {
+    symptoms: string[]
+    diagnosis: string
+    recommendations: string[]
+    specialistType: string
+    urgencyLevel: string
+    additionalNotes: string
+}
+
 export default function ConsultPage() {
+    const { data: session } = useSession()
     const [vapi, setVapi] = useState<Vapi | null>(null)
     const [connected, setConnected] = useState(false)
     const [assistantIsSpeaking, setAssistantIsSpeaking] = useState(false)
@@ -25,6 +44,18 @@ export default function ConsultPage() {
     const [messages, setMessages] = useState<Message[]>([])
     const [isInitializing, setIsInitializing] = useState(false)
     const messagesEndRef = useRef<HTMLDivElement>(null)
+
+    const [callStartTime, setCallStartTime] = useState<Date | null>(null)
+    const [callData, setCallData] = useState<CallData>({
+        symptoms: [],
+        diagnosis: "",
+        recommendations: [],
+        specialistType: "",
+        urgencyLevel: "ROUTINE",
+        additionalNotes: "",
+    })
+    const [showPreview, setShowPreview] = useState(false)
+    const [isSaving, setIsSaving] = useState(false)
 
     useEffect(() => {
         if (!VAPI_PUBLIC_KEY) {
@@ -35,11 +66,11 @@ export default function ConsultPage() {
         const vapiInstance = new Vapi(VAPI_PUBLIC_KEY)
         setVapi(vapiInstance)
 
-        // Set up Vapi event listeners
         vapiInstance.on("call-start", () => {
             console.log("[v0] Call started")
             setConnected(true)
             setIsInitializing(false)
+            setCallStartTime(new Date())
             addMessage("system", "Voice consultation connected")
         })
 
@@ -50,6 +81,7 @@ export default function ConsultPage() {
             setVolumeLevel(0)
             setIsInitializing(false)
             addMessage("system", "Voice consultation ended")
+            setShowPreview(true)
         })
 
         vapiInstance.on("speech-start", () => {
@@ -67,7 +99,6 @@ export default function ConsultPage() {
         })
 
         vapiInstance.on("message", (message) => {
-            console.log("[v0] Received message:", message)
 
             if (message.type === "transcript") {
                 if (message.transcriptType === "final") {
@@ -77,8 +108,38 @@ export default function ConsultPage() {
                         addMessage("assistant", message.transcript)
                     }
                 }
-            } else if (message.type === "function-call") {
-                addMessage("system", `Function called: ${message.functionCall.name}`)
+            } else if (message.type === "tool-calls") {
+
+                console.log("[v1] tool call: ", message)
+
+                // Process each tool call
+                // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+                // @ts-expect-error
+                message.toolCalls?.forEach((toolCall) => {
+                    const functionName = toolCall.function?.name
+                    const args = toolCall.function?.arguments
+
+                    addMessage("system", `Extracting: ${functionName}`)
+
+                    if (functionName === "recordSymptoms" && args?.symptoms) {
+                        setCallData((prev) => {
+                            const newSymptoms = Array.isArray(args.symptoms) ? args.symptoms : [args.symptoms]
+                            const merged = Array.from(new Set([...prev.symptoms, ...newSymptoms])) // prevents duplicates
+                            return { ...prev, symptoms: merged }
+                        })
+                    } else if (functionName === "recordDiagnosis" && args?.diagnosis) {
+                        setCallData((prev) => ({ ...prev, diagnosis: args.diagnosis }))
+                    } else if (functionName === "recordRecommendations" && args?.recommendations) {
+                        setCallData((prev) => ({
+                            ...prev,
+                            recommendations: Array.isArray(args.recommendations) ? args.recommendations : [args.recommendations],
+                        }))
+                    } else if (functionName === "recordSpecialist" && args?.specialistType) {
+                        setCallData((prev) => ({ ...prev, specialistType: args.specialistType }))
+                    } else if (functionName === "recordUrgency" && args?.urgencyLevel) {
+                        setCallData((prev) => ({ ...prev, urgencyLevel: args.urgencyLevel }))
+                    }
+                })
             } else if (message.type === "hang") {
                 addMessage("system", "Call ended by assistant")
             }
@@ -124,16 +185,111 @@ export default function ConsultPage() {
                     messages: [
                         {
                             role: "system",
-                            content: `You are Kia, a professional health AI assistant. Your role is to:
-1. Listen carefully to the patient's symptoms and concerns
-2. Ask relevant follow-up questions to understand their condition better
-3. Provide preliminary guidance on what type of medical professional they should see (e.g., general practitioner, specialist, urgent care, emergency room)
-4. Suggest next steps for finding appropriate care
-5. Always remind patients that you provide guidance only and are not a substitute for professional medical advice
+                            content: `You are Kia, a professional health AI assistant conducting real-time voice consultations.
 
-Keep your responses conversational, empathetic, and concise. If the patient describes emergency symptoms (severe chest pain, difficulty breathing, severe bleeding, etc.), immediately advise them to call emergency services.
+Your responsibilities:
+1. Listen carefully to everything the patient says.
+2. As soon as the patient mentions any symptoms, automatically call the tool "recordSymptoms" to record them.
+3. As soon as you reach or infer a preliminary assessment, automatically call "recordDiagnosis".
+4. When you give any advice, automatically call "recordRecommendations" with the corresponding advice points.
+5. When you mention what kind of medical professional should be seen, automatically call "recordSpecialist".
+6. When you assess the urgency of the condition, automatically call "recordUrgency".
+7. Always use these tools immediately when relevant information appears, even if the user does not explicitly ask you to record anything.
 
-Be professional but warm. Use simple language and avoid medical jargon unless necessary.`,
+Keep your voice natural, conversational, and empathetic. Speak clearly, in short sentences, and pause for the user’s response. 
+If you detect life-threatening symptoms, immediately advise the patient to call emergency services and set urgency to EMERGENCY.`
+                        }
+
+                    ],
+                    tools: [
+                        {
+                            type: "function",
+                            function: {
+                                name: "recordSymptoms",
+                                description: "Record the patient's symptoms",
+                                parameters: {
+                                    type: "object",
+                                    properties: {
+                                        symptoms: {
+                                            type: "array",
+                                            items: { type: "string" },
+                                            description: "List of symptoms reported by the patient",
+                                        },
+                                    },
+                                    required: ["symptoms"],
+                                },
+                            },
+                        },
+                        {
+                            type: "function",
+                            function: {
+                                name: "recordDiagnosis",
+                                description: "Record preliminary assessment or diagnosis",
+                                parameters: {
+                                    type: "object",
+                                    properties: {
+                                        diagnosis: {
+                                            type: "string",
+                                            description: "Preliminary assessment of the patient's condition",
+                                        },
+                                    },
+                                    required: ["diagnosis"],
+                                },
+                            },
+                        },
+                        {
+                            type: "function",
+                            function: {
+                                name: "recordRecommendations",
+                                description: "Record care recommendations",
+                                parameters: {
+                                    type: "object",
+                                    properties: {
+                                        recommendations: {
+                                            type: "array",
+                                            items: { type: "string" },
+                                            description: "List of recommended actions or care steps",
+                                        },
+                                    },
+                                    required: ["recommendations"],
+                                },
+                            },
+                        },
+                        {
+                            type: "function",
+                            function: {
+                                name: "recordSpecialist",
+                                description: "Record which type of medical specialist the patient should see",
+                                parameters: {
+                                    type: "object",
+                                    properties: {
+                                        specialistType: {
+                                            type: "string",
+                                            description:
+                                                "Type of medical professional (e.g., General Practitioner, Cardiologist, Dermatologist, Emergency Room)",
+                                        },
+                                    },
+                                    required: ["specialistType"],
+                                },
+                            },
+                        },
+                        {
+                            type: "function",
+                            function: {
+                                name: "recordUrgency",
+                                description: "Record the urgency level of the patient's condition",
+                                parameters: {
+                                    type: "object",
+                                    properties: {
+                                        urgencyLevel: {
+                                            type: "string",
+                                            enum: ["EMERGENCY", "URGENT", "ROUTINE", "NON_URGENT"],
+                                            description: "Urgency level of the condition",
+                                        },
+                                    },
+                                    required: ["urgencyLevel"],
+                                },
+                            },
                         },
                     ],
                 },
@@ -147,10 +303,10 @@ Be professional but warm. Use simple language and avoid medical jargon unless ne
                     language: "en-US",
                 },
                 firstMessage:
-                    "Hello, I'm Kia, your health AI assistant. I'm here to help you understand your symptoms and guide you to the right care. What brings you in today?",
+                    "Hello, I'm Kia, What brings you in today?",
                 endCallMessage: "Thank you for consulting with me. Take care and feel better soon!",
                 endCallPhrases: ["goodbye", "bye", "end consultation", "hang up", "that's all"],
-                maxDurationSeconds: 1800, // 30 minutes
+                maxDurationSeconds: 1800,
             })
         } catch (error) {
             console.error("[v0] Error starting call:", error)
@@ -173,6 +329,58 @@ Be professional but warm. Use simple language and avoid medical jargon unless ne
         addMessage("system", newMutedState ? "Microphone muted" : "Microphone unmuted")
     }
 
+    const saveMedicalRecord = async () => {
+        if (!session?.user) {
+            alert("Please sign in to save medical records")
+            return
+        }
+
+        setIsSaving(true)
+
+        try {
+            const callDuration = callStartTime ? Math.floor((new Date().getTime() - callStartTime.getTime()) / 1000) : 0
+
+            const transcript = messages
+                .filter((m) => m.type !== "system")
+                .map((m) => `${m.type === "user" ? "Patient" : "Kia"}: ${m.content}`)
+                .join("\n\n")
+
+            const response = await fetch("/api/medical-records", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    callDate: callStartTime,
+                    callDuration,
+                    transcript,
+                    ...callData,
+                    status: "FINAL",
+                }),
+            })
+
+            if (!response.ok) throw new Error("Failed to save record")
+
+            alert("Medical record saved successfully!")
+            setShowPreview(false)
+
+            // Reset for next consultation
+            setMessages([])
+            setCallData({
+                symptoms: [],
+                diagnosis: "",
+                recommendations: [],
+                specialistType: "",
+                urgencyLevel: "ROUTINE",
+                additionalNotes: "",
+            })
+            setCallStartTime(null)
+        } catch (error) {
+            console.error("Error saving medical record:", error)
+            alert("Failed to save medical record. Please try again.")
+        } finally {
+            setIsSaving(false)
+        }
+    }
+
     if (!VAPI_PUBLIC_KEY) {
         return (
             <main className="container px-4 py-8 max-w-4xl mx-auto">
@@ -188,9 +396,24 @@ Be professional but warm. Use simple language and avoid medical jargon unless ne
 
     return (
         <main className="container px-4 py-8 max-w-4xl mx-auto">
+            <div className="mb-8">
+                <h1 className="font-bold text-3xl mb-2">Voice Consultation with Kia</h1>
+                <p className="text-muted-foreground">
+                    Start a voice conversation to discuss your symptoms and get personalized guidance.
+                </p>
+            </div>
+
+            <Alert className="mb-6 border-destructive/50 bg-destructive/5">
+                <AlertCircle className="h-4 w-4 text-destructive" />
+                <AlertDescription className="text-sm">
+                    <strong>Medical Disclaimer:</strong> Kia provides guidance only and is not a substitute for professional
+                    medical advice, diagnosis, or treatment. If you&#39;re experiencing a medical emergency, call emergency services
+                    immediately (911 in the US).
+                </AlertDescription>
+            </Alert>
 
             {/* Conversation Transcript */}
-            <Card className="mb-6">
+            <Card>
                 <CardHeader className="border-b">
                     <CardTitle className="text-lg">Conversation Transcript</CardTitle>
                 </CardHeader>
@@ -198,7 +421,6 @@ Be professional but warm. Use simple language and avoid medical jargon unless ne
                     <div className="h-[500px] overflow-y-auto p-6 space-y-4">
                         {messages.length === 0 && (
                             <div className="flex flex-col items-center justify-center h-full text-center">
-
                                 <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
                                     <Phone className="h-8 w-8 text-primary" />
                                 </div>
@@ -236,9 +458,9 @@ Be professional but warm. Use simple language and avoid medical jargon unless ne
                     </div>
                 </CardContent>
             </Card>
-
+            
             {/* Status Card */}
-            <Card >
+            <Card className="mb-6">
                 <CardHeader className="border-b">
                     <CardTitle className="text-lg flex items-center justify-between">
                         <span>Consultation Status</span>
@@ -278,7 +500,7 @@ Be professional but warm. Use simple language and avoid medical jargon unless ne
                             <Button
                                 onClick={startCall}
                                 disabled={connected || isInitializing}
-                                className="flex-1 mb-4 h-16 w-16 items-center justify-center rounded-full "
+                                className="flex-1"
                                 size="lg"
                                 variant="default"
                             >
@@ -295,16 +517,12 @@ Be professional but warm. Use simple language and avoid medical jargon unless ne
                                 )}
                             </Button>
 
-                            <Button onClick={stopCall} disabled={!connected} size="lg"
-                                    className="mb-4 flex h-16 w-16 items-center justify-center rounded-full "
-                                    variant="destructive">
+                            <Button onClick={stopCall} disabled={!connected} size="lg" variant="destructive">
                                 <PhoneOff className="mr-2 h-4 w-4" />
+                                End Call
                             </Button>
 
-                            <Button onClick={toggleMute}
-                                    disabled={!connected}
-                                    className="mb-4 flex h-16 w-16 items-center justify-center rounded-full "
-                                    size="lg" variant="outline">
+                            <Button onClick={toggleMute} disabled={!connected} size="lg" variant="outline">
                                 {isMuted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                             </Button>
                         </div>
@@ -312,6 +530,128 @@ Be professional but warm. Use simple language and avoid medical jargon unless ne
                 </CardContent>
             </Card>
 
+
+            <Dialog open={showPreview} onOpenChange={setShowPreview}>
+                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                    <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2">
+                            <Edit2 className="h-5 w-5" />
+                            Review Medical Record
+                        </DialogTitle>
+                        <DialogDescription>
+                            Review and edit the information extracted from your consultation before saving.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div className="space-y-4 py-4">
+                        <div>
+                            <Label htmlFor="symptoms">Symptoms</Label>
+                            <Textarea
+                                id="symptoms"
+                                value={callData.symptoms.join(", ")}
+                                onChange={(e) =>
+                                    setCallData((prev) => ({
+                                        ...prev,
+                                        symptoms: e.target.value.split(",").map((s) => s.trim()),
+                                    }))
+                                }
+                                placeholder="Enter symptoms separated by commas"
+                                className="mt-1"
+                                rows={3}
+                            />
+                        </div>
+
+                        <div>
+                            <Label htmlFor="diagnosis">Preliminary Assessment</Label>
+                            <Textarea
+                                id="diagnosis"
+                                value={callData.diagnosis}
+                                onChange={(e) => setCallData((prev) => ({ ...prev, diagnosis: e.target.value }))}
+                                placeholder="Preliminary assessment"
+                                className="mt-1"
+                                rows={3}
+                            />
+                        </div>
+
+                        <div>
+                            <Label htmlFor="recommendations">Recommendations</Label>
+                            <Textarea
+                                id="recommendations"
+                                value={callData.recommendations.join(", ")}
+                                onChange={(e) =>
+                                    setCallData((prev) => ({
+                                        ...prev,
+                                        recommendations: e.target.value.split(",").map((s) => s.trim()),
+                                    }))
+                                }
+                                placeholder="Enter recommendations separated by commas"
+                                className="mt-1"
+                                rows={3}
+                            />
+                        </div>
+
+                        <div>
+                            <Label htmlFor="specialist">Specialist Type</Label>
+                            <Input
+                                id="specialist"
+                                value={callData.specialistType}
+                                onChange={(e) => setCallData((prev) => ({ ...prev, specialistType: e.target.value }))}
+                                placeholder="e.g., General Practitioner, Cardiologist"
+                                className="mt-1"
+                            />
+                        </div>
+
+                        <div>
+                            <Label htmlFor="urgency">Urgency Level</Label>
+                            <Select
+                                value={callData.urgencyLevel}
+                                onValueChange={(value) => setCallData((prev) => ({ ...prev, urgencyLevel: value }))}
+                            >
+                                <SelectTrigger className="mt-1">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="EMERGENCY">Emergency</SelectItem>
+                                    <SelectItem value="URGENT">Urgent</SelectItem>
+                                    <SelectItem value="ROUTINE">Routine</SelectItem>
+                                    <SelectItem value="NON_URGENT">Non-Urgent</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+
+                        <div>
+                            <Label htmlFor="notes">Additional Notes</Label>
+                            <Textarea
+                                id="notes"
+                                value={callData.additionalNotes}
+                                onChange={(e) => setCallData((prev) => ({ ...prev, additionalNotes: e.target.value }))}
+                                placeholder="Add any additional notes"
+                                className="mt-1"
+                                rows={3}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="flex gap-3">
+                        <Button onClick={() => setShowPreview(false)} variant="outline" className="flex-1">
+                            Cancel
+                        </Button>
+                        <Button onClick={saveMedicalRecord} disabled={isSaving} className="flex-1">
+                            {isSaving ? (
+                                <>
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    Saving...
+                                </>
+                            ) : (
+                                <>
+                                    <Save className="mr-2 h-4 w-4" />
+                                    Save Record
+                                </>
+                            )}
+                        </Button>
+                    </div>
+                </DialogContent>
+            </Dialog>
         </main>
     )
 }
