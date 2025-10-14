@@ -138,8 +138,8 @@ Be professional but warm. Use simple language and avoid medical jargon unless ne
                     ],
                 },
                 voice: {
-                    provider: "vapi",
-                    voiceId: "Elliot",
+                    provider: "11labs",
+                    voiceId: "z0gdR3nhVl1Ig2kiEigL",
                 },
                 transcriber: {
                     provider: "deepgram",
