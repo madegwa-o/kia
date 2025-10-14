@@ -199,26 +199,8 @@ Be professional but warm. Use simple language and avoid medical jargon unless ne
                         {messages.length === 0 && (
                             <div className="flex flex-col items-center justify-center h-full text-center">
 
-                                <div >
-
-
-                                    <Button
-                                        onClick={startCall}
-                                        disabled={connected || isInitializing}
-                                        className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10"
-                                        variant="default"
-                                    >
-                                        {isInitializing ? (
-                                            <>
-                                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                                Connecting...
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Phone className="h-8 w-8 text-primary" />
-                                            </>
-                                        )}
-                                    </Button>
+                                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+                                    <Phone className="h-8 w-8 text-primary" />
                                 </div>
                                 <h3 className="font-semibold text-lg mb-2">Ready for Voice Consultation</h3>
                                 <p className="text-muted-foreground text-sm max-w-md">

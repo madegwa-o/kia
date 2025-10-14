@@ -1,6 +1,6 @@
 "use client";
 
-import {Home, ScanIcon, PhoneCallIcon} from "lucide-react";
+import {User, ScanIcon, PhoneCallIcon} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -11,20 +11,21 @@ export default function MobileBottomNav() {
     const [lastScrollY, setLastScrollY] = useState(0);
 
     const tabs = [
-        {
-            href: "/",
-            icon: Home,
-            label: "Home",
-        },
+
         {
             href: "/consult",
             icon: PhoneCallIcon,
             label: "Chat",
         },
         {
-            href: "/analyze",
+            href: "/scan",
             icon: ScanIcon,
             label: "Scan Image",
+        },
+        {
+            href: "/account",
+            icon: User,
+            label: "My Account",
         },
     ];
 
