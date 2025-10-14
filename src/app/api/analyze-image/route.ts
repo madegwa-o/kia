@@ -1,4 +1,4 @@
-// api/analyze-image/route.ts
+// api/analyze-image/page.tsx
 import { NextRequest, NextResponse } from 'next/server';
 import OpenAI from 'openai';
 

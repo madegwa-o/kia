@@ -22,11 +22,89 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+
 export const metadata: Metadata = {
-    title: "Kia - AI Health Assistant",
-    description: "Conversational AI agent for health diagnosis and medical guidance",
-    generator: "v0.app",
-}
+    title: {
+        default: "Kia — Smarter Care Starts with Kia",
+        template: "%s | Kia"
+    },
+    description:
+        "Smarter Care Starts with Kia. Your AI health assistant for fast, secure, and accurate diagnosis through conversation and image analysis.",
+    applicationName: "Kia",
+    generator: "Next.js",
+    manifest: "/manifest.json",
+    keywords: [
+        "AI health assistant",
+        "medical diagnosis",
+        "symptom checker",
+        "healthcare AI",
+        "Kia app",
+        "AI medical chat",
+        "digital health",
+        "telemedicine"
+    ],
+    authors: [
+        {
+            name: "Oscar Madegwa",
+            url: "https://madegwa.pages.dev"
+        }
+    ],
+    creator: "Oscar Madegwa",
+    publisher: "Kia Health Technologies",
+    themeColor: [
+        { media: "(prefers-color-scheme: light)", color: "#0A84FF" },
+        { media: "(prefers-color-scheme: dark)", color: "#0A84FF" }
+    ],
+    colorScheme: "light dark",
+    viewport: {
+        width: "device-width",
+        initialScale: 1,
+        maximumScale: 1
+    },
+    icons: {
+        icon: [
+            { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+            { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" }
+        ],
+        apple: "/apple-touch-icon.png",
+        other: [
+            {
+                rel: "mask-icon",
+                url: "/android-chrome-192x192.png",
+                color: "#0A84FF"
+            }
+        ]
+    },
+    openGraph: {
+        type: "website",
+        url: "https://kia-sepia.vercel.app",
+        title: "Kia — Smarter Care Starts with Kia",
+        description:
+            "Get instant medical insights through AI. Kia helps you understand your symptoms, analyze medical images, and connect with the right healthcare professionals.",
+        siteName: "Kia",
+        images: [
+            {
+                url: "/logo.png",
+                width: 1200,
+                height: 630,
+                alt: "Kia - AI Health Assistant"
+            }
+        ]
+    },
+    twitter: {
+        card: "summary_large_image",
+        title: "Kia — Smarter Care Starts with Kia",
+        description:
+            "Your AI health assistant for fast, accurate, and secure diagnosis through chat and image analysis.",
+        images: ["/logo.png"],
+        creator: "@kia_health"
+    },
+    category: "healthcare",
+    alternates: {
+        canonical: "https://kia-sepia.vercel.app"
+    }
+};
+
 
 export default function RootLayout({
                                        children,

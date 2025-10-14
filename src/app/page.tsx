@@ -13,8 +13,9 @@ export default function HomePage() {
               <Shield className="h-4 w-4" />
               HIPAA Compliant & Secure
             </div>
+
             <h1 className="mb-6 text-balance font-bold text-4xl leading-tight tracking-tight md:text-6xl">
-              Your AI Health Assistant for Accurate Diagnosis
+              Smarter Care Starts with Kia.
             </h1>
             <p className="mb-8 text-balance text-muted-foreground text-lg md:text-xl leading-relaxed">
               Get instant medical insights through conversational AI. Kia analyzes your symptoms, predicts potential

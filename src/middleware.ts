@@ -7,6 +7,8 @@ const PUBLIC_ROUTES = [
     "/",
     "/api/images/**",
     "/signin",
+    "/pricing",
+    "/docs",
     "/api/payments/direct/callback",
     // Add any other public routes here
 ];
