@@ -10,6 +10,7 @@ import { NotificationDisplay } from "@/components/notifications/notification-dis
 import AuthErrorHandlerWrapper from "@/components/auth-error-handler-wrapper";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import InstallPrompt from "@/components/InstallPrompt";
+import { NotificationPermission } from "@/components/notification-permission";
 
 
 const geistSans = Geist({
@@ -126,6 +127,7 @@ export default function RootLayout({
                 <NotificationDisplay />
                 <AuthErrorHandlerWrapper />
         </AuthProvider>
+        <NotificationPermission />
         <InstallPrompt />
         <MobileBottomNav />
         </body>
