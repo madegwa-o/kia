@@ -7,17 +7,23 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Bell, BellOff, X } from "lucide-react"
 
 export function NotificationPermission() {
-    const { data: session } = useSession()
+    const { data: session, status } = useSession()
     const [permission, setPermission] = useState<NotificationPermission>("default")
     const [isSubscribed, setIsSubscribed] = useState(false)
     const [showPrompt, setShowPrompt] = useState(false)
     const [isLoading, setIsLoading] = useState(false)
+
+    // Early return if session is still loading to prevent SSR errors
+    if (status === "loading") {
+        return null
+    }
 
     useEffect(() => {
         if ("Notification" in window) {
             setPermission(Notification.permission)
             checkSubscription()
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [session])
 
     useEffect(() => {
