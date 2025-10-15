@@ -30,35 +30,6 @@ export default function PushNotifications() {
         );
     }
 
-    const handleSendTestNotification = async () => {
-        setLoading(true);
-        setResult('');
-
-        try {
-            const response = await fetch('/api/notifications/test', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    userId: session.user.id,
-                    title,
-                    body,
-                    url
-                }),
-            });
-
-            const data = await response.json();
-
-            if (response.ok) {
-                setResult(`✅ ${data.message}! (Sent: ${data.sent || 0}, Failed: ${data.failed || 0}).`);
-            } else {
-                setResult(`❌ Error: ${data.error}`);
-            }
-        } catch (error) {
-            setResult(`❌ Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
-        } finally {
-            setLoading(false);
-        }
-    };
 
     const handleSendNotification = async () => {
         setLoading(true);
@@ -148,29 +119,6 @@ export default function PushNotifications() {
                         </div>
                     </div>
 
-                    {/* Quick Test Button */}
-                    <div className="mb-6">
-                        <Button
-                            onClick={handleSendTestNotification}
-                            disabled={loading || !isSubscribed}
-                            className="w-full"
-                            size="lg"
-                        >
-                            {loading ? (
-                                'Sending...'
-                            ) : (
-                                <>
-                                    <Send className="h-4 w-4 mr-2" />
-                                    Send Quick Test Notification
-                                </>
-                            )}
-                        </Button>
-                        {!isSubscribed && (
-                            <p className="text-sm text-amber-600 mt-2 text-center">
-                                Please subscribe first to receive notifications
-                            </p>
-                        )}
-                    </div>
 
                     {/* Custom Notification Form */}
                     <div className="border-t pt-6 space-y-4">
