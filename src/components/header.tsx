@@ -45,7 +45,6 @@ export function Header() {
         { href: "/scan", label: "Scan Image" },
         { href: "/pricing", label: "Pricing" },
         { href: "/docs", label: "Docs" },
-        { href: "/share", label: "Share" },
         { href: "/account", label: "My Account" },
     ]
 
