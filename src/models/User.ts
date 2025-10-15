@@ -28,13 +28,6 @@ export interface IUser extends Document {
 	password?: string;
 	image?: string;
 	medicalImageUrls: MedicalImage[];
-	pushSubscription?: {
-		endpoint: string
-		keys: {
-			p256dh: string
-			auth: string
-		}
-	}
 	phone?: string;
 	address?: string;
 	callCredits: number;
@@ -88,13 +81,6 @@ const UserSchema = new Schema<IUser>(
 			},
 			_id: false,  // Prevents Mongoose from auto-generating _id for each image
 		}],
-		pushSubscription: {
-			endpoint: String,
-			keys: {
-				p256dh: String,
-				auth: String,
-			},
-		},
 		callCredits: {
 			type: Number,
 			default: 0,
