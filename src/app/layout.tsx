@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
@@ -14,15 +14,26 @@ import { NotificationPermission } from "@/components/notification-permission";
 
 
 const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+    variable: "--font-geist-sans",
+    subsets: ["latin"],
 });
 
 const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+    variable: "--font-geist-mono",
+    subsets: ["latin"],
 });
 
+// Separate viewport export (required by Next.js 15+)
+export const viewport: Viewport = {
+    width: "device-width",
+    initialScale: 1,
+    maximumScale: 1,
+    themeColor: [
+        { media: "(prefers-color-scheme: light)", color: "#0A84FF" },
+        { media: "(prefers-color-scheme: dark)", color: "#0A84FF" }
+    ],
+    colorScheme: "light dark",
+};
 
 export const metadata: Metadata = {
     title: {
@@ -52,16 +63,6 @@ export const metadata: Metadata = {
     ],
     creator: "Oscar Madegwa",
     publisher: "Kia Health Technologies",
-    themeColor: [
-        { media: "(prefers-color-scheme: light)", color: "#0A84FF" },
-        { media: "(prefers-color-scheme: dark)", color: "#0A84FF" }
-    ],
-    colorScheme: "light dark",
-    viewport: {
-        width: "device-width",
-        initialScale: 1,
-        maximumScale: 1
-    },
     icons: {
         icon: [
             { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
@@ -116,16 +117,16 @@ export default function RootLayout({
         <html lang="en" suppressHydrationWarning>
         <body className={`font-sans ${geistSans.variable} ${geistMono.variable}`}>
         <AuthProvider>
-                <ThemeProvider defaultTheme="system" storageKey="kia-theme">
-                    <Suspense fallback={null}>
-                        <Header />
-                        {children}
-                        <Analytics />
-                    </Suspense>
-                </ThemeProvider>
+            <ThemeProvider defaultTheme="system" storageKey="kia-theme">
+                <Suspense fallback={null}>
+                    <Header />
+                    {children}
+                    <Analytics />
+                </Suspense>
+            </ThemeProvider>
 
-                <NotificationDisplay />
-                <AuthErrorHandlerWrapper />
+            <NotificationDisplay />
+            <AuthErrorHandlerWrapper />
         </AuthProvider>
         <NotificationPermission />
         <InstallPrompt />
