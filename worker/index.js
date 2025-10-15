@@ -54,24 +54,12 @@
 
 //  worker/index.js
 self.addEventListener("push", (event) => {
-
-    // Parse the JSON payload
-    const data = event.data.json();
-
-
-    const options = {
-        body: data.body,
-        icon: "/android-chrome-192x192.png",
-        badge: "/android-chrome-192x192.png",
-        data: {
-            url: data.url || "/"
-        },
-    };
-
     event.waitUntil(
-        self.registration.showNotification(data.title || "kia", options)
+        self.registration.showNotification("SpeakBits", {
+            body: event.data.text(),
+            icon: "/android-chrome-192x192.png"
+        })
     );
-
 });
 
 self.addEventListener("notificationclick", (event) => {
