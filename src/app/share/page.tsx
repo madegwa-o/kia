@@ -10,7 +10,7 @@ export default function SharePage() {
                 {/* Header */}
                 <div className="text-center mb-12">
                     <h1 className="text-5xl font-bold text-gray-900 mb-4">
-                        Share This Amazing Article
+                        Share This Amazing App
                     </h1>
                     <p className="text-xl text-gray-600">
                         Help spread the word about this incredible content
@@ -37,7 +37,7 @@ export default function SharePage() {
                         </div>
 
                         <ShareComponent
-                            url="https://yoursite.com/articles/productivity-tips"
+                            url="https://kia-sepia.vercel.app"
                             title="10 Incredible Tips to Boost Your Productivity"
                             description="Discover the secrets to maximizing your productivity and achieving your goals faster than ever before."
                             hashtag="#productivity"
