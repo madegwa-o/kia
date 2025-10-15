@@ -54,9 +54,12 @@
 
 //  worker/index.js
 self.addEventListener("push", (event) => {
+
+    // Parse the JSON payload
+     const data = event.data.json();
     event.waitUntil(
-        self.registration.showNotification("SpeakBits", {
-            body: event.data.text(),
+        self.registration.showNotification(data.title, {
+            body: data.body,
             icon: "/android-chrome-192x192.png"
         })
     );
