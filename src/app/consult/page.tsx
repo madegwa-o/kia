@@ -396,24 +396,10 @@ If you detect life-threatening symptoms, immediately advise the patient to call 
 
     return (
         <main className="container px-4 py-8 max-w-4xl mx-auto">
-            <div className="mb-8">
-                <h1 className="font-bold text-3xl mb-2">Voice Consultation with Kia</h1>
-                <p className="text-muted-foreground">
-                    Start a voice conversation to discuss your symptoms and get personalized guidance.
-                </p>
-            </div>
 
-            <Alert className="mb-6 border-destructive/50 bg-destructive/5">
-                <AlertCircle className="h-4 w-4 text-destructive" />
-                <AlertDescription className="text-sm">
-                    <strong>Medical Disclaimer:</strong> Kia provides guidance only and is not a substitute for professional
-                    medical advice, diagnosis, or treatment. If you&#39;re experiencing a medical emergency, call emergency services
-                    immediately (911 in the US).
-                </AlertDescription>
-            </Alert>
 
             {/* Conversation Transcript */}
-            <Card>
+            <Card className="mb-6">
                 <CardHeader className="border-b">
                     <CardTitle className="text-lg">Conversation Transcript</CardTitle>
                 </CardHeader>
@@ -500,7 +486,7 @@ If you detect life-threatening symptoms, immediately advise the patient to call 
                             <Button
                                 onClick={startCall}
                                 disabled={connected || isInitializing}
-                                className="flex-1"
+                                className="flex-1 mb-4 h-16 w-16 items-center justify-center rounded-full "
                                 size="lg"
                                 variant="default"
                             >
@@ -517,12 +503,16 @@ If you detect life-threatening symptoms, immediately advise the patient to call 
                                 )}
                             </Button>
 
-                            <Button onClick={stopCall} disabled={!connected} size="lg" variant="destructive">
+                            <Button onClick={stopCall} disabled={!connected} size="lg"
+                                    className="mb-4 flex h-16 w-16 items-center justify-center rounded-full "
+                                    variant="destructive">
                                 <PhoneOff className="mr-2 h-4 w-4" />
-                                End Call
                             </Button>
 
-                            <Button onClick={toggleMute} disabled={!connected} size="lg" variant="outline">
+                            <Button onClick={toggleMute}
+                                    disabled={!connected}
+                                    className="mb-4 flex h-16 w-16 items-center justify-center rounded-full "
+                                    size="lg" variant="outline">
                                 {isMuted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                             </Button>
                         </div>
