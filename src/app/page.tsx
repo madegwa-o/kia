@@ -1,7 +1,8 @@
 import Link from "next/link"
-import { ArrowRight, MessageSquare, ScanLine, Shield, Users, CheckCircle2 } from "lucide-react"
+import {ArrowRight, MessageSquare, ScanLine, Shield, Users, CheckCircle2, Bookmark} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import ShareComponent from "@/components/share-component";
 
 export default function HomePage() {
   return (
@@ -203,6 +204,36 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* Additional Share CTA */}
+        <div className="bg-card rounded-2xl shadow-lg p-8 text-center border border-border">
+          {/* Share Section */}
+          <div className="bg-gradient-to-r from-secondary to-muted rounded-xl p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="text-left">
+                <h3 className="text-2xl font-bold text-card-foreground mb-2">
+                  Love this app?
+                </h3>
+                <p className="text-muted-foreground">
+                  Share it with your friends
+                </p>
+              </div>
+              <button className="p-3 hover:bg-primary hover:text-primary-foreground rounded-full transition-colors">
+                <Bookmark className="text-muted-foreground" size={24} />
+              </button>
+            </div>
+
+            <ShareComponent
+                url="https://kia.aistartupclub.com"
+                title="Join the Smart Care Revolution 🚀"
+                description="Kia is redefining how we access healthcare — instant, secure, and powered by AI. Share and invite others to experience the future of medicine."
+                hashtag="#KiaAI #DigitalHealth"
+                platforms={['facebook', 'twitter', 'linkedin', 'whatsapp', 'native']}
+                size={50}
+            />
+
+          </div>
+        </div>
       </main>
   )
 }

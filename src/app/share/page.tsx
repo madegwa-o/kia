@@ -37,13 +37,14 @@ export default function SharePage() {
                         </div>
 
                         <ShareComponent
-                            url="https://kia-sepia.vercel.app"
-                            title="10 Incredible Tips to Boost Your Productivity"
-                            description="Discover the secrets to maximizing your productivity and achieving your goals faster than ever before."
-                            hashtag="#productivity"
+                            url="https://kia.aistartupclub.com"
+                            title="Join the Smart Care Revolution 🚀"
+                            description="Kia is redefining how we access healthcare — instant, secure, and powered by AI. Share and invite others to experience the future of medicine."
+                            hashtag="#KiaAI #DigitalHealth"
                             platforms={['facebook', 'twitter', 'linkedin', 'whatsapp', 'native']}
                             size={50}
                         />
+
                     </div>
                 </div>
 
