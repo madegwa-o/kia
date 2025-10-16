@@ -28,16 +28,23 @@ export const viewport: Viewport = {
     initialScale: 1,
     maximumScale: 1,
     themeColor: [
-        { media: "(prefers-color-scheme: light)", color: "#0A84FF" },
-        { media: "(prefers-color-scheme: dark)", color: "#0A84FF" }
+        // Light mode — use your primary brand teal
+        { media: "(prefers-color-scheme: light)", color: "#1BA1E3" },
+
+        // Dark mode — use the dark theme's primary tone (slightly deeper)
+        { media: "(prefers-color-scheme: dark)", color: "#2795D9" },
     ],
     colorScheme: "light dark",
 };
 
+
+
 export const metadata: Metadata = {
+    metadataBase: new URL("https://kia.aistartupclub.com"),
+
     title: {
         default: "Kia — Smarter Care Starts with Kia",
-        template: "%s | Kia"
+        template: "%s | Kia",
     },
     description:
         "Smarter Care Starts with Kia. Your AI health assistant for fast, secure, and accurate diagnosis through conversation and image analysis.",
@@ -52,33 +59,33 @@ export const metadata: Metadata = {
         "Kia app",
         "AI medical chat",
         "digital health",
-        "telemedicine"
+        "telemedicine",
     ],
     authors: [
         {
             name: "Oscar Madegwa",
-            url: "https://madegwa.pages.dev"
-        }
+            url: "https://madegwa.pages.dev",
+        },
     ],
     creator: "Oscar Madegwa",
     publisher: "Kia Health Technologies",
     icons: {
         icon: [
             { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-            { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" }
+            { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
         ],
         apple: "/apple-touch-icon.png",
         other: [
             {
                 rel: "mask-icon",
                 url: "/android-chrome-192x192.png",
-                color: "#0A84FF"
-            }
-        ]
+                color: "#1BA1E3", // updated to your brand teal
+            },
+        ],
     },
     openGraph: {
         type: "website",
-        url: "https://kia-sepia.vercel.app",
+        url: "https://kia.aistartupclub.com/",
         title: "Kia — Smarter Care Starts with Kia",
         description:
             "Get instant medical insights through AI. Kia helps you understand your symptoms, analyze medical images, and connect with the right healthcare professionals.",
@@ -88,9 +95,9 @@ export const metadata: Metadata = {
                 url: "/logo.png",
                 width: 1200,
                 height: 630,
-                alt: "Kia - AI Health Assistant"
-            }
-        ]
+                alt: "Kia - AI Health Assistant",
+            },
+        ],
     },
     twitter: {
         card: "summary_large_image",
@@ -98,13 +105,37 @@ export const metadata: Metadata = {
         description:
             "Your AI health assistant for fast, accurate, and secure diagnosis through chat and image analysis.",
         images: ["/logo.png"],
-        creator: "@kia_health"
+        creator: "@kia_health",
     },
     category: "healthcare",
     alternates: {
-        canonical: "https://kia-sepia.vercel.app"
-    }
+        canonical: "https://kia.aistartupclub.com/",
+    },
+
+    other: {
+        "script:type": "application/ld+json",
+        "script:data": JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            name: "Kia",
+            applicationCategory: "HealthApplication",
+            operatingSystem: "Web",
+            description: "AI-powered health assistant that helps users understand symptoms and connect with care providers.",
+            url: "https://kia.aistartupclub.com",
+            creator: {
+                "@type": "Organization",
+                name: "Kia Health Technologies",
+            },
+            offers: {
+                "@type": "Offer",
+                price: "0",
+                priceCurrency: "USD",
+            },
+        }),
+    },
 };
+
+
 
 
 export default function RootLayout({
