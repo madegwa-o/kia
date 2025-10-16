@@ -134,3 +134,57 @@
     min-height: 100vh;
   }
 }
+
+/* Add these animation utilities to your globals.css file */
+
+@layer utilities {
+  /* Slide in from bottom animation */
+  .animate-in {
+    animation-fill-mode: both;
+  }
+
+  .slide-in-from-bottom-5 {
+    animation: slide-in-from-bottom 0.3s ease-out;
+  }
+
+  @keyframes slide-in-from-bottom {
+    from {
+      transform: translateY(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  /* Fade in animation */
+  .fade-in {
+    animation: fade-in 0.2s ease-out;
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Slide out to bottom animation */
+  .slide-out-to-bottom {
+    animation: slide-out-to-bottom 0.2s ease-in;
+  }
+
+  @keyframes slide-out-to-bottom {
+    from {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    to {
+      transform: translateY(100%);
+      opacity: 0;
+    }
+  }
+}
