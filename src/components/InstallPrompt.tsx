@@ -34,7 +34,7 @@ export default function InstallPrompt() {
             setDeferredPrompt(promptEvent);
 
             // Check if user has already dismissed the install prompt (moved inside handler)
-            const hasSeenInstallPrompt = localStorage.getItem('pwa-install-prompt-dismissed');
+            const hasSeenInstallPrompt = sessionStorage.getItem('pwa-install-prompt-dismissed');
 
             // Only show if user hasn't dismissed it before
             if (!hasSeenInstallPrompt) {
@@ -52,7 +52,7 @@ export default function InstallPrompt() {
     // Check for notification permission after app is installed
     useEffect(() => {
         if (isStandalone && isSupported && !isSubscribed) {
-            const hasAskedForNotifications = localStorage.getItem('notification-prompt-shown');
+            const hasAskedForNotifications = sessionStorage.getItem('notification-prompt-shown');
 
             if (!hasAskedForNotifications && Notification.permission === 'default') {
                 // Show notification prompt after a short delay
@@ -84,19 +84,19 @@ export default function InstallPrompt() {
 
         setDeferredPrompt(null);
         setShowInstallPrompt(false);
-        localStorage.setItem('pwa-install-prompt-dismissed', 'true');
+        sessionStorage.setItem('pwa-install-prompt-dismissed', 'true');
     };
 
     const handleDismissInstall = () => {
         setShowInstallPrompt(false);
-        localStorage.setItem('pwa-install-prompt-dismissed', 'true');
+        sessionStorage.setItem('pwa-install-prompt-dismissed', 'true');
     };
 
     const handleEnableNotifications = async () => {
         try {
             await subscribeToPush();
             setShowNotificationPrompt(false);
-            localStorage.setItem('notification-prompt-shown', 'true');
+            sessionStorage.setItem('notification-prompt-shown', 'true');
         } catch (error) {
             console.error('Failed to enable notifications:', error);
         }
