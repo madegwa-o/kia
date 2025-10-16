@@ -13,17 +13,20 @@ import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { useRouter } from "next/navigation"
+import {usePushNotifications} from "@/hooks/use-push-notifications";
 
 export default function AccountPage() {
     const { data: session, status } = useSession()
+    const { isSupported, isSubscribed, subscribeToPush, unsubscribeFromPush } = usePushNotifications();
     const router = useRouter()
     const [emailNotifications, setEmailNotifications] = useState(true)
-    const [pushNotifications, setPushNotifications] = useState(false)
     const [newPassword, setNewPassword] = useState("")
     const [confirmPassword, setConfirmPassword] = useState("")
     const [passwordError, setPasswordError] = useState<string | null>(null)
     const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null)
     const [isSettingPassword, setIsSettingPassword] = useState(false)
+    const [isProcessingPush, setIsProcessingPush] = useState(false);
+
 
     useEffect(() => {
         if (status === "unauthenticated") {
@@ -72,6 +75,7 @@ export default function AccountPage() {
         }
     }
 
+
     if (status === "loading") {
         return (
             <div className="min-h-screen flex items-center justify-center">
@@ -104,6 +108,22 @@ export default function AccountPage() {
             recommendation: "Physical Therapist",
         },
     ]
+
+     const handleToggle = async (checked: boolean) => {
+        setIsProcessingPush(true);
+        try {
+            if (checked) {
+                await subscribeToPush();
+            } else {
+                await unsubscribeFromPush();
+            }
+        } catch (err) {
+            console.error("Notification toggle error:", err);
+        } finally {
+            setIsProcessingPush(false);
+        }
+    }
+
 
     return (
         <main className="container px-4 py-8 max-w-5xl mx-auto">
@@ -321,10 +341,32 @@ export default function AccountPage() {
                             <div className="flex items-center justify-between">
                                 <div className="space-y-0.5">
                                     <Label htmlFor="push-notifications">Push Notifications</Label>
-                                    <p className="text-muted-foreground text-sm">Get alerts for important health updates</p>
+                                    {!isSupported ? (
+                                        <p className="text-muted-foreground text-sm">
+                                            Push notifications not supported on this device.
+                                        </p>
+                                    ) : (
+                                        <p className="text-muted-foreground text-sm">
+                                            {isSubscribed
+                                                ? "You're subscribed to receive important health updates."
+                                                : "Get alerts for important health updates."}
+                                        </p>
+                                    )}
                                 </div>
-                                <Switch id="push-notifications" checked={pushNotifications} onCheckedChange={setPushNotifications} />
+
+                                {isProcessingPush ? (
+                                    <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                                ) : (
+                                    <Switch
+                                        id="push-notifications"
+                                        disabled={!isSupported}
+                                        checked={isSubscribed}
+                                        onCheckedChange={handleToggle}
+                                    />
+                                )}
+
                             </div>
+
                         </CardContent>
                     </Card>
 
