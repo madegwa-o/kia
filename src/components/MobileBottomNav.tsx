@@ -23,9 +23,9 @@ export default function MobileBottomNav() {
             label: "Scan Image",
         },
         {
-            href: "/account",
+            href: "/history",
             icon: User,
-            label: "My Account",
+            label: "My History",
         },
     ];
 

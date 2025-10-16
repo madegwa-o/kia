@@ -95,12 +95,14 @@ export default function HomePage() {
         <section className="py-24 w-full">
           <div className="container px-4 mx-auto">
             <div className="mx-auto max-w-2xl text-center mb-16">
-              <h2 className="mb-4 font-bold text-3xl md:text-4xl text-balance">Simple, Fast, Reliable</h2>
-              <p className="text-muted-foreground text-lg text-balance">Get medical guidance in three easy steps</p>
+              <h2 className="mb-4 font-bold text-3xl md:text-4xl text-balance">Your Health Journey with Kia</h2>
+              <p className="text-muted-foreground text-lg text-balance">
+                From instant diagnosis to long-term health prediction
+              </p>
             </div>
 
-            <div className="mx-auto max-w-4xl">
-              <div className="grid gap-8 md:grid-cols-3">
+            <div className="mx-auto max-w-5xl">
+              <div className="grid gap-8 md:grid-cols-4">
                 <div className="flex flex-col items-center text-center">
                   <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold text-2xl">
                     1
@@ -112,7 +114,7 @@ export default function HomePage() {
                 </div>
 
                 <div className="flex flex-col items-center text-center">
-                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-accent text-accent-foreground font-bold text-2xl">
+                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold text-2xl">
                     2
                   </div>
                   <h3 className="mb-2 font-semibold text-lg">Get Analysis</h3>
@@ -125,9 +127,30 @@ export default function HomePage() {
                   <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold text-2xl">
                     3
                   </div>
-                  <h3 className="mb-2 font-semibold text-lg">Take Action</h3>
+                  <h3 className="mb-2 font-semibold text-lg">Records Stored</h3>
                   <p className="text-muted-foreground text-sm leading-relaxed">
-                    Get recommendations for next steps and find the right healthcare provider
+                    Every interaction builds your medical history, creating a comprehensive health timeline
+                  </p>
+                </div>
+
+                <div className="flex flex-col items-center text-center">
+                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-accent text-accent-foreground font-bold text-2xl">
+                    4
+                  </div>
+                  <h3 className="mb-2 font-semibold text-lg">Future Predictions</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    AI analyzes patterns to predict and prevent potential health issues before they develop
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-16 bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10 rounded-2xl p-8 border border-primary/20">
+                <div className="text-center max-w-3xl mx-auto">
+                  <h3 className="font-bold text-2xl mb-4 text-balance">The More You Use Kia, The Smarter It Gets</h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    With each consultation, Kia develops a deeper understanding of your unique health profile.
+                    This continuous learning enables increasingly accurate predictions and personalized health recommendations,
+                    transforming reactive healthcare into proactive wellness management.
                   </p>
                 </div>
               </div>
@@ -171,9 +194,18 @@ export default function HomePage() {
                 <div className="flex gap-4">
                   <CheckCircle2 className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
                   <div>
-                    <h3 className="mb-1 font-semibold">Not a Replacement</h3>
+                    <h3 className="mb-1 font-semibold">Longitudinal Health Tracking</h3>
                     <p className="text-muted-foreground text-sm leading-relaxed">
-                      Kia provides guidance but always recommends professional medical consultation
+                      Your complete medical history stored securely, enabling AI to spot trends and patterns over months and years
+                    </p>
+                  </div>
+                </div>
+                <div className="flex gap-4">
+                  <CheckCircle2 className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
+                  <div>
+                    <h3 className="mb-1 font-semibold">Predictive Analytics</h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                      Advanced algorithms detect disease risks and health changes before clinical symptoms appear
                     </p>
                   </div>
                 </div>
